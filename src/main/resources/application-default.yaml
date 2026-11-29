@@ -121,11 +121,13 @@ spring:
               - offline_access
             authorization-grant-type: authorization_code
             redirect-uri: http://localhost:8080/login/oauth2/code/gateway
+  # Il gateway non legge i caricamenti: li inoltra cosi' come sono. Con il multipart acceso
+  # Tomcat interpretava il corpo appena qualcuno chiedeva un parametro della richiesta (lo fa
+  # TokenRelay, per lo scope) e a valle arrivava una richiesta vuota: il PDF di un certificato
+  # esterno finiva in un 500. Prova: src/test/.../gatewaytest/MultipartProxyTest.kt
   servlet:
     multipart:
-      enabled: true
-      max-file-size: -1
-      max-request-size: -1
+      enabled: false
 
 
 

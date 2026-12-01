@@ -173,11 +173,13 @@ spring:
               - offline_access
             authorization-grant-type: authorization_code
             redirect-uri: https://www.christiandellisanti.uk/login/oauth2/code/gateway
+  # Il gateway non legge i caricamenti: li inoltra cosi' come sono. Con il multipart acceso
+  # Tomcat interpretava il corpo appena qualcuno chiedeva un parametro della richiesta (lo fa
+  # TokenRelay, per lo scope) e a valle arrivava una richiesta vuota: il PDF di un certificato
+  # esterno finiva in un 500. Prova: src/test/.../gatewaytest/MultipartProxyTest.kt
   servlet:
     multipart:
-      enabled: true
-      max-file-size: -1
-      max-request-size: -1
+      enabled: false
 
 
 
@@ -200,10 +202,11 @@ app:
 
 
 
+# In esercizio INFO: a DEBUG e TRACE ogni richiesta scriveva decine di righe sul disco della Pi,
+# comprese le EOFException innocue delle connessioni che il proxy apre e chiude a vuoto. Per
+# indagare si alza il livello senza ricompilare, dal compose:
+#   LOGGING_LEVEL_ROOT: DEBUG
+#   LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_CLOUD_GATEWAY: TRACE
 logging:
   level:
-    root: DEBUG
-    org.springframework.web: DEBUG
-    org.springframework.security.oauth2: DEBUG
-    org.springframework.cloud.gateway: TRACE
-    org.springframework.security.oauth2.server.resource.authentication: DEBUG
+    root: INFO
